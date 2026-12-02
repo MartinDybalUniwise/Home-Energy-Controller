@@ -67,7 +67,7 @@ export function liveModel(current,status,config,now=new Date()){
   let targets=fresh&&saved?{
     heat:config?.tng?.heating?.enabled===true?(mode==='heating'?(comfort?42:shift?.heating_temperature??saved.heat):tng.heating_set_temperature):null,
     boiler:config?.tng?.boiler?.enabled===true?(mode==='boiler'?saved.boiler:tng.boiler_set_temperature):null,
-    room:config?.tng?.thermostat?.enabled===true?(comfort?Math.max(21.5,shift?.room_target??saved.room??21.5):shift?.room_target??saved.room):null}:{};
+    room:config?.tng?.thermostat?.enabled===true?(comfort?Math.max(config?.controller?.comfort?.room_target_c??21.5,shift?.room_target??saved.room??config?.controller?.comfort?.room_target_c??21.5):shift?.room_target??saved.room):null}:{};
   const candidate=controller.thermal_plan,planAge=(+now-Date.parse(candidate?.planned_at))/1000;
   const plan=unified&&fresh&&enabled===true&&planAge>=-60&&planAge<=900?candidate:null;
   if(unified){

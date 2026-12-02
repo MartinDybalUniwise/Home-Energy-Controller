@@ -4,7 +4,7 @@ The TNG adapter owns device acknowledgement/state persistence, never policy.
 """
 
 from ..core.timeutil import to_iso
-from .comfort import evaluate_comfort
+from .comfort import comfort_target, evaluate_comfort
 from .dhw import catchup_plan, dhw_mode
 from .floor import floor_plan
 from .price import evaluate_shift, refresh_plans
@@ -40,7 +40,7 @@ class ThermalPlanner:
             reader.log.warning("dhw_readiness_failed | error=%s", type(exc).__name__)
             dhw = dict(skipped=False, reason="readiness_unavailable")
         observed = evaluate_comfort(
-            reader.comfort_state, heatpump, moment, settings.get("heating_on") is True
+            reader.comfort_state, heatpump, moment, settings.get("heating_on") is True, comfort_target(config)
         )
         if observed != reader.comfort_state:
             was_active = bool(reader.comfort_state.get("active"))
@@ -101,7 +101,7 @@ class ThermalPlanner:
         if comfort and mode == "heating":
             water = 42
             if room is not None:
-                room = max(21.5, room)
+                room = max(comfort_target(config), room)
         plan = {
             "mode": mode,
             "heating_temperature": water,
@@ -110,6 +110,7 @@ class ThermalPlanner:
             "dhw_catchup": catchup,
             "recovery": safety,
             "room_target": room,
+            "comfort_target_c": comfort_target(config),
             "phase": (shift or {}).get("phase", "comfort_guard" if comfort else "schedule"),
             "planned_at": to_iso(moment),
             "required_preheat_minutes": planning_preheat_quarters(config, moment.date().isoformat(), moment) * 15,

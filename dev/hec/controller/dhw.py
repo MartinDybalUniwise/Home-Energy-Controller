@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from ..core.timeutil import in_window, parse_iso
 from ..storage.base import atomic_write_json, read_json
+from .comfort import comfort_target
 from .floor import number
 from .recovery import fresh_sample
 
@@ -113,7 +114,7 @@ def catchup_plan(config, state, gates, moment, scheduled, mode, target, comfort,
         if (eligible and valid and scheduled == mode == 'heating' and not comfort
                 and safety.get('stable_recovery') and not safety.get('response_fault')
                 and not upcoming
-                and hp['room_temperature'] >= 21.5 and 11 <= moment.hour < 22
+                and hp['room_temperature'] >= comfort_target(config) and 11 <= moment.hour < 22
                 and value < 48 and saved.get('attempts', 0) < 2 and cooldown and clear):
             saved.update(started_at=moment.isoformat(), attempts=saved.get('attempts', 0) + 1)
             mode, target, reason = 'boiler', 50, 'bounded_catchup'

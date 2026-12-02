@@ -58,7 +58,7 @@ export function heatpumpPanel(current, config, now = new Date()) {
     let value = section.default_temperature;
     for (const item of section.schedule || []) if (inWindow(item)) value = item.temperature;
     if (comfort && name === 'heating') value = 42;
-    if (comfort && name === 'thermostat') value = Math.max(21.5, value);
+    if (comfort && name === 'thermostat') value = Math.max(config?.controller?.comfort?.room_target_c??21.5, value);
     return finite(value) === null ? '—' : `${num(value,1)} °C`;
   };
   const gate = source(current,'tng_gate').basic || {};

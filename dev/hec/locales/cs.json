@@ -634,7 +634,8 @@
           "dhw_max_c": "Max. teplota TUV (°C)",
           "max_preheat_k": "Max. předehřev nad cíl (K)",
           "quiet_hours_from": "Klidové hodiny od",
-          "quiet_hours_to": "Klidové hodiny do"
+          "quiet_hours_to": "Klidové hodiny do",
+          "room_target_c": "Běžný pokojový cíl (°C)"
         },
         "optimization": {
           "aggressiveness": "Míra optimalizace",
@@ -753,7 +754,8 @@
           "dhw_max_c": "Horní hranice, na kterou se teplá voda předehřívá i při levné ceně nebo přebytku FVE.",
           "max_preheat_k": "O kolik stupňů výš než cílovou teplotu smí systém předehřát při levné ceně nebo přebytku FVE.",
           "quiet_hours_from": "Od tohoto času se neprovádí hlučnější akce, například ohřev bojleru.",
-          "quiet_hours_to": "Do tohoto času platí omezení klidových hodin."
+          "quiet_hours_to": "Do tohoto času platí omezení klidových hodin.",
+          "room_target_c": "Společný cíl běžného topení a zotavení; ochranné minimum 21 °C zůstává."
         },
         "optimization": {
           "aggressiveness": "Jak agresivně se systém snaží šetřit na úkor menší rezervy komfortu.",
@@ -1040,7 +1042,8 @@
     "boiler_display": "Opravené teploty bojleru a výstupu TČ: ověřený odečet místo nejednoznačné větve pasivního dekodéru.",
     "aku_display_range": "AKU se zobrazuje i mimo původní ověřený rozsah; přesnější popisek chybějícího údaje.",
     "comfort_recovery": "Ochrana trvalého komfortu, ověřený předehřev a omezený náhradní dohřev vody.",
-    "battery_clock": "Kontrola hodin baterie odděluje odchylku měniče od stáří měření; ochranné limity zůstávají zachované."
+    "battery_clock": "Kontrola hodin baterie odděluje odchylku měniče od stáří měření; ochranné limity zůstávají zachované.",
+    "comfort_target": "Společný nastavitelný pokojový cíl pro běžné topení a zotavení komfortu."
   },
   "meter": {
     "valid": "Měřený příkon",

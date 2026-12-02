@@ -10,6 +10,7 @@ from math import isfinite
 
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
+from .comfort import comfort_target
 
 ACTIVE_PHASES = ("preparing", "requesting", "testing", "reheating", "restoring")
 
@@ -267,7 +268,7 @@ def floor_plan(config, base, state, wire, gates, moment):
                 elif aku is None:
                     phase, reason = "blocked", "aku_" + aku_quality
                 elif (adaptive and not cold and moment < last + timedelta(minutes=max(idle, 120))
-                      and (coast or (aku >= recovery and room >= 21.5)
+                      and (coast or (aku >= recovery and room >= comfort_target(config))
                            or (saved.get("last_cycle") or {}).get("outcome") == "maximum_duration_reached")):
                     phase, reason = "deferred", "price_coast_or_store_already_warm"
                     next_due = last + timedelta(minutes=max(idle, 120))

@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
+from .comfort import comfort_target
 from .floor import number
 
 
@@ -24,6 +25,11 @@ def observe_recovery(config, state, gates, comfort, moment):
     path = config.data_dir / 'thermal-recovery-state.json'
     saved = read_json(path, {}) or {}
     original = deepcopy(saved)
+    target = comfort_target(config)
+    if saved.get('comfort_target_c', 21.5) != target:
+        for key in ('warm_since', 'response', 'preheat'):
+            saved.pop(key, None)
+    saved['comfort_target_c'] = target
     hp, settings = state.get('heatpump') or {}, state.get('settings') or {}
     stamp = fresh_sample(hp, moment)
     day = moment.astimezone(ZoneInfo('Europe/Prague')).date().isoformat()
@@ -42,7 +48,7 @@ def observe_recovery(config, state, gates, comfort, moment):
                 saved.pop(key, None)
         if room < 21 or comfort.get('active'):
             saved['day_blocked'] = True
-        if room >= 21.5:
+        if room >= comfort_target(config):
             saved.setdefault('warm_since', stamp.isoformat())
         else:
             saved.pop('warm_since', None)
@@ -56,9 +62,9 @@ def observe_recovery(config, state, gates, comfort, moment):
             and all(gates.get(k, {}).get('awaiting_confirmation') is False for k in ('basic', 'thermostat'))
             and number(settings.get('heating_set_temperature'))
             and 41.9 <= settings['heating_set_temperature'] <= 42
-            and number(state.get('DayTemperature')) and state['DayTemperature'] >= 21.5
+            and number(state.get('DayTemperature')) and state['DayTemperature'] >= comfort_target(config)
         )
-        if confirmed and room < 21.5:
+        if confirmed and room < comfort_target(config):
             run = saved.setdefault('response', dict(first_at=stamp.isoformat(), first_room=room))
             minutes = (stamp - parse_iso(run['first_at'])).total_seconds() / 60
             run.update(minutes=round(minutes, 1), room_gain_c=round(room - run['first_room'], 2))
@@ -83,7 +89,7 @@ def observe_recovery(config, state, gates, comfort, moment):
             saved['preheat'] = pre
         elif phase:
             saved.pop('preheat', None)
-        if room >= 21.5 and saved.get('warm_since'):
+        if room >= comfort_target(config) and saved.get('warm_since'):
             if (stamp - parse_iso(saved['warm_since'])).total_seconds() >= 1800:
                 saved['response_fault'] = False
                 saved.pop('response_fault_since', None)
@@ -96,7 +102,7 @@ def observe_recovery(config, state, gates, comfort, moment):
     recent_preheat = bool(stamp and end and 0 <= (stamp - end).total_seconds() <= 900
                           and pre.get('key', '').startswith(day + ':')
                           and pre.get('minutes', 0) >= 60
-                          and pre.get('last_room', 0) >= 21.5
+                          and pre.get('last_room', 0) >= comfort_target(config)
                           and pre.get('last_room', 0) >= pre.get('first_room', 40))
     model = read_json(config.data_dir / 'thermal-response.json', {}) or {}
     assessed = parse_iso(model.get('assessed_at'))

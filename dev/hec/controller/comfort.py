@@ -4,7 +4,16 @@ from math import isfinite
 from ..core.timeutil import parse_iso, to_iso
 
 
-def evaluate_comfort(saved, heatpump, moment, heating_on):
+def comfort_target(config):
+    """One validated ordinary/recovery target; preserve the fixed 21 C floor."""
+    value = config.get('controller.comfort.room_target_c', 21.5)
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not isfinite(value) or not 21 <= value <= 21.7):
+        return 21.5
+    return float(value)
+
+
+def evaluate_comfort(saved, heatpump, moment, heating_on, target=21.5):
     """Observe distinct fresh samples; release only after 30min stable recovery.
 
     Fifteen minutes continuously low triggers heating. A sudden >=0.5 C drop
@@ -12,6 +21,9 @@ def evaluate_comfort(saved, heatpump, moment, heating_on):
     Missing/stale samples cannot advance timers or release an active guard.
     """
     state = dict(saved)
+    if state.get('recovery_target_c', 21.5) != target:
+        state.pop('recovered_since', None)
+    state['recovery_target_c'] = target
     stamp = parse_iso(heatpump.get('sample_time'))
     room = heatpump.get('room_temperature')
     if (stamp is None or stamp.tzinfo is None or moment.tzinfo is None
@@ -42,11 +54,11 @@ def evaluate_comfort(saved, heatpump, moment, heating_on):
     if room >= 21:
         state.pop('below_since', None)
         state.pop('ventilation_since', None)
-        if room >= 21.5 and state.get('active'):
+        if room >= target and state.get('active'):
             state.setdefault('recovered_since', to_iso(stamp))
             if (stamp - parse_iso(state['recovered_since'])).total_seconds() >= 1800:
                 state['active'] = False
-        elif room < 21.5:
+        elif room < target:
             state.pop('recovered_since', None)
     else:
         state.pop('recovered_since', None)

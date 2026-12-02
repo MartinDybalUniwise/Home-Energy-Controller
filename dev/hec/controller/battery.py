@@ -11,6 +11,7 @@ from math import ceil, isfinite
 from ..core.model import Decision
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
+from .comfort import comfort_target
 from .price import build_plan, clock
 
 
@@ -93,7 +94,7 @@ def charging_windows(payload, day, settings):
     return windows, prices
 
 
-def comfort_supply(payload, windows, prices, moment, thermal, tng, row, power, efficiency=0.90):
+def comfort_supply(payload, windows, prices, moment, thermal, tng, row, power, efficiency=0.90, room_target=21.5):
     """Prioritise present comfort during VT if a cheaper refill can cover demand.
 
     Demand/refill quantities are estimates from current measured house power,
@@ -118,7 +119,7 @@ def comfort_supply(payload, windows, prices, moment, thermal, tng, row, power, e
         or thermal.get("mode") != "heating"
         or tng.get("heating_on") is not True
         or not number(room)
-        or not 0 <= room < (24 if floor_need else 21.5)
+        or not 0 <= room < (24 if floor_need else room_target)
         or thermal.get("phase") not in ("comfort_veto", "comfort_guard", "normal", "schedule", "floor_test", "floor_reheat")
         or not number(row.get("house_w"))
         or not number(row.get("rated_power_w"))
@@ -260,7 +261,7 @@ class BatteryPlanner:
             else 0
         )
         pv_surplus = valid and row["pv_w"] >= row["house_w"] + 300
-        coordination = comfort_supply(payload, windows, prices, moment, thermal, tng, row, power, eta)
+        coordination = comfort_supply(payload, windows, prices, moment, thermal, tng, row, power, eta, comfort_target(self.config))
         thermal_stamp = parse_iso((thermal or {}).get("planned_at"))
         thermal_fresh = (
             thermal_stamp is not None
