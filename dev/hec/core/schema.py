@@ -7,6 +7,7 @@ závislostí a schéma je zde zároveň zdrojem výchozích hodnot a nápovědy 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isfinite
 from typing import Any
 
 CONFIG_VERSION = 1
@@ -212,6 +213,7 @@ SCHEMA: dict[str, Any] = {
         },
         "decision_interval_seconds": F("int", 300, minimum=60, maximum=3600),
         "comfort": {
+            "room_target_c": F("float", 21.5, minimum=21, maximum=21.7),
             "room_min_c": F("float", 20.0, minimum=10, maximum=30),
             "room_max_c": F("float", 24.0, minimum=10, maximum=32),
             "dhw_min_c": F("float", 45.0, minimum=35, maximum=60),
@@ -338,6 +340,8 @@ def _coerce(value: Any, spec: Field, path: str, errors: list[str]) -> Any:
             value = int(float(value))
         elif kind == "float":
             value = float(value)
+            if path == "controller.comfort.room_target_c" and not isfinite(value):
+                raise ValueError("Room target must be finite")
         elif kind == "str":
             value = "" if value is None else str(value)
         elif kind == "enum":

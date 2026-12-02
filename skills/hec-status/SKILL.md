@@ -175,3 +175,5 @@ target-2), retaining first/hygienic/dated-owner windows. Check dhw_readiness.
 Consumption forecasts now include heating once and expose consumption_components
 and consumption_progress (measured today + estimated remainder); compare with
 fresh GoodWe load counter. Never present an empirical weather component as COP.
+
+Owner update2026-12-02: ordinary room comfort/recovery target is now21.2 C (lowered by0.3 C at owner request), configured once as controller.comfort.room_target_c. This supersedes older21.5 C normal/recovery statements. Minimum21 C, continuous fresh30min recovery, separate21.7 C preheat cap and all TNG guards remain. Read the actual configured target; do not restore21.5 from historical instructions.

@@ -634,7 +634,8 @@
           "dhw_max_c": "Maximum hot water temperature (°C)",
           "max_preheat_k": "Max preheat above target (K)",
           "quiet_hours_from": "Quiet hours from",
-          "quiet_hours_to": "Quiet hours to"
+          "quiet_hours_to": "Quiet hours to",
+          "room_target_c": "Ordinary room target (°C)"
         },
         "optimization": {
           "aggressiveness": "Optimization aggressiveness",
@@ -753,7 +754,8 @@
           "dhw_max_c": "The upper limit hot water is preheated to, even on a cheap price or solar surplus.",
           "max_preheat_k": "How many degrees above the target the system may preheat to on a cheap price or solar surplus.",
           "quiet_hours_from": "From this time, noisier actions (e.g. the boiler) are avoided.",
-          "quiet_hours_to": "The quiet-hours restriction lasts until this time."
+          "quiet_hours_to": "The quiet-hours restriction lasts until this time.",
+          "room_target_c": "Shared ordinary heating and recovery target; the21 C protective floor remains."
         },
         "optimization": {
           "aggressiveness": "How aggressively the system optimizes for savings at the expense of comfort margin.",
@@ -1040,7 +1042,8 @@
     "boiler_display": "Correct boiler and heat-pump outlet temperatures using the verified reading rather than an ambiguous passive decoder branch.",
     "aku_display_range": "Show AKU beyond the original reference range; clarify the missing-reading label.",
     "comfort_recovery": "Persistent comfort protection, verified preheat and bounded hot-water catch-up.",
-    "battery_clock": "Battery clock validation separates inverter clock skew from sample age while retaining safety limits."
+    "battery_clock": "Battery clock validation separates inverter clock skew from sample age while retaining safety limits.",
+    "comfort_target": "Shared configurable room target for ordinary heating and comfort recovery."
   },
   "meter": {
     "valid": "Measured electrical input",

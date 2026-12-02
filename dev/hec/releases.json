@@ -1,10 +1,19 @@
 {
-  "current": "0.1.21",
+  "current": "0.1.22",
   "releases": [
+    {
+      "version": "0.1.22",
+      "released_at": "2026-12-02T07:30:37.189441+01:00",
+      "changes": [
+        "release.comfort_target"
+      ]
+    },
     {
       "version": "0.1.21",
       "released_at": "2026-11-18T23:25:00+01:00",
-      "changes": ["release.battery_clock"]
+      "changes": [
+        "release.battery_clock"
+      ]
     },
     {
       "version": "0.1.20",

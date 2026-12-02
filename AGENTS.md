@@ -128,3 +128,5 @@ and resume target-2; dated/hygienic/first windows remain. Near21.2 slow cooling
 can trigger early comfort recovery. Forecast house totals include heating once,
 use recent/weather evidence and today's measured load plus estimated remainder.
 Check confirmation delay diagnostics and native readbacks, not POST counts.
+
+Owner update2026-12-02: ordinary room comfort/recovery target is now21.2 C (lowered by0.3 C at owner request), configured once as controller.comfort.room_target_c. This supersedes older21.5 C normal/recovery statements. Minimum21 C, continuous fresh30min recovery, separate21.7 C preheat cap and all TNG guards remain. Read the actual configured target; do not restore21.5 from historical instructions.

@@ -12,6 +12,7 @@ from ..core import config as config_mod
 from ..core.electricity_price import load_priced_day
 from ..core.timeutil import in_window, parse_iso
 from ..storage.base import read_json
+from .comfort import comfort_target
 from .response import planning_preheat_quarters
 
 VERSION = "price-shift-v1"
@@ -45,7 +46,7 @@ def earliest_quarter(config, day):
     return (activated.hour * 4 + activated.minute // 15 + 1) if activated.date().isoformat() == day else 0
 
 
-def build_plan(payload, day, operation, earliest=0, preheat_width=8):
+def build_plan(payload, day, operation, earliest=0, preheat_width=8, room_target=21.5):
     """Require a complete unambiguous 24-hour published curve. DST days fall back."""
     periods = (payload or {}).get("periods", [])
     prices = []
@@ -161,7 +162,7 @@ def build_plan(payload, day, operation, earliest=0, preheat_width=8):
         "phases": phases,
         "required_preheat_minutes": max(8, min(16, preheat_width)) * 15,
     }
-    for name, normal in (("heating", 42), ("thermostat", 21.5)):
+    for name, normal in (("heating", 42), ("thermostat", room_target)):
         result[name] = {
             "default_temperature": normal,
             "schedule": [
@@ -175,7 +176,7 @@ def build_plan(payload, day, operation, earliest=0, preheat_width=8):
                 for p in phases
             ],
         }
-    result["input_hash"] = fingerprint([payload, operation, VERSION, POLICY, earliest, preheat_width])
+    result["input_hash"] = fingerprint([payload, operation, VERSION, POLICY, earliest, preheat_width, room_target])
     return result
 
 
@@ -194,7 +195,7 @@ def _refresh_plans_locked(config, moment):
         operation = config.get("tng.operation", {})
         payload = load_priced_day(config, day)
         plan = build_plan(
-            payload, day, operation, earliest_quarter(config, day), planning_preheat_quarters(config, day, moment)
+            payload, day, operation, earliest_quarter(config, day), planning_preheat_quarters(config, day, moment), comfort_target(config)
         )
         existing = {
             name: config.get(f"tng.{name}.date_overrides", {}).get(day) for name in ("heating", "thermostat")
@@ -319,7 +320,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
     ):
         return None, saved
     state = deepcopy(saved)
-    status = {"phase": "normal", "heating_temperature": 42, "room_target": 21.5}
+    status = {"phase": "normal", "heating_temperature": 42, "room_target": comfort_target(config)}
     if not config.get("tng.price_shift.enabled", False):
         status["phase"] = "disabled"
         return status, state
@@ -361,6 +362,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
         config.get("tng.operation", {}),
         earliest_quarter(config, day),
         planning_preheat_quarters(config, day, moment),
+        comfort_target(config),
     )
     if not plan["prices_valid"] or plan["input_hash"] != meta.get("input_hash"):
         status["phase"] = "invalid_prices"
@@ -378,7 +380,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
             state.update(key=key, blocked=False)
             if safety is not None:
                 state['readiness_accepted'] = bool(safety.get('coast_ready'))
-            if phase["kind"] == "coast" and room < 21.5:
+            if phase["kind"] == "coast" and room < comfort_target(config):
                 state["blocked"] = True
         if phase["kind"] == "preheat":
             if room >= 21.7:

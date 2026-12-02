@@ -5,21 +5,22 @@ from math import ceil, isfinite
 
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
+from .comfort import comfort_target
 
 
 def number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and isfinite(value)
 
 
-def required_quarters(first_room, last_room, seconds):
-    if not all(number(v) for v in (first_room, last_room, seconds)) or seconds < 3600:
+def required_quarters(first_room, last_room, seconds, target=21.5):
+    if not all(number(v) for v in (first_room, last_room, seconds, target)) or seconds < 3600:
         return 8
-    if last_room >= 21.5:
+    if last_room >= target:
         return 8
     gain = last_room - first_room
     if gain < 0.1:
         return 16
-    return max(8, min(16, ceil(max(0, 21.6 - first_room) / gain * seconds / 900) + 1))
+    return max(8, min(16, ceil(max(0, target + 0.1 - first_room) / gain * seconds / 900) + 1))
 
 
 def response_state(config):
@@ -109,7 +110,7 @@ def observe_response(config, state, moment):
         )
         if valid:
             seconds = (previous - first).total_seconds()
-            lead = required_quarters(active["first_room"], active["last_room"], seconds)
+            lead = required_quarters(active["first_room"], active["last_room"], seconds, comfort_target(config))
             if seconds >= 3600:
                 saved.update(
                     lead_quarters=max(preheat_quarters(config, moment), lead),
@@ -119,7 +120,7 @@ def observe_response(config, state, moment):
                         first_room=active["first_room"],
                         last_room=active["last_room"],
                         observed_minutes=seconds / 60,
-                        ready=active["last_room"] >= 21.5,
+                        ready=active["last_room"] >= comfort_target(config),
                         evidence="confirmed_thermostat_and_room_samples",
                     ),
                 )
