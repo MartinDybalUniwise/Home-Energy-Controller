@@ -1043,7 +1043,8 @@
     "aku_display_range": "Show AKU beyond the original reference range; clarify the missing-reading label.",
     "comfort_recovery": "Persistent comfort protection, verified preheat and bounded hot-water catch-up.",
     "battery_clock": "Battery clock validation separates inverter clock skew from sample age while retaining safety limits.",
-    "comfort_target": "Shared configurable room target for ordinary heating and comfort recovery."
+    "comfort_target": "Shared configurable room target for ordinary heating and comfort recovery.",
+    "dhw_readiness": "45C hot water for morning/evening: price-aware timing and bounded cold-room priority."
   },
   "meter": {
     "valid": "Measured electrical input",

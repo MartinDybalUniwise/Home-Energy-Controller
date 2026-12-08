@@ -3,6 +3,20 @@
   "updated_at": "2026-12-08",
   "rules": [
     {
+      "id": "DHW-READY-001",
+      "status": "active",
+      "recorded_on": "2026-12-08",
+      "source": "owner",
+      "title": {
+        "cs": "Voda45 °C pro06:00 a18:00",
+        "en": "45C water for06:00 and18:00"
+      },
+      "text": {
+        "cs": "Jediný controller plánuje běžný bojler na45 °C pro06:00 a18:00, bez celodenního udržování a bez běžného ohřevu09:00–16:00. Noční dřívější ohřev jen při významné cenové výhodě po započtení odhadovaného chladnutí; jinak těsně před potřebou. Použít sdílené aktuální ceny a cloudovou odezvu; chybějící ceny znamenají včasný základní ohřev, chybějící čidla návrat topení. Cíl vody ani její objem nejsou garantované. Při nedosažení cíle lze ranní potřebu dohánět do09:00 a večerní do21:00; po dosažení cíle žádné průběžné udržování. Pod21 °C povolit blok nejvýše30 minut, vyžádat návrat při20,6 °C nebo poklesu0,2 °C za15 minut. Další blok až po30 minutách souvisle potvrzeného topení a neklesajícím pokoji nad20,6 °C. Zachovat běžné minimum21/cíl21,2, hygienická pravidla a výslovný ruční ohřev mimo časy; ruční ohřev podléhá pokojovým mezím. Původní900s/potvrzení, exkluzivita a dostupnost služby/cloudu mohou skutečný návrat zpozdit. Nové pravidlo nahrazuje starý běžný dluh50 °C a okna55/45 v10/14 hodin.",
+        "en": "Unified45C DHW readiness at06:00/18:00, no continuous maintenance or ordinary09-16 heating. Earlier night storage only for material loss-adjusted price advantage; otherwise just in time. Cloud response/shared current prices; missing prices use timely fallback, missing sensors restore heating. Estimates do not guarantee readiness/volume. Late catch-up ends09:00/21:00; latch ready instead of maintaining. Below21C allow<=30min blocks, request restore at20.6C or0.2C fall/15min; next block after30min continuous confirmed heating and nonfalling room>20.6C. Retain normal21/21.2 comfort, labelled hygiene and explicit manual exceptions (also room bounded), sole controller/exclusivity/900s/ack gates. Native restoration needs live service/cloud. Supersedes legacy50C debt and ordinary55/45 windows at10/14."
+      }
+    },
+    {
       "id": "DHW-OWNER-001",
       "status": "active",
       "recorded_on": "2026-12-08",
@@ -312,6 +326,14 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-08",
+      "rule_id": "DHW-READY-001",
+      "change": {
+        "cs": "Vlastník schválil spojený návrh a nasazení:45 °C ráno/večer, ceny a omezená pokojová výjimka.",
+        "en": "Owner approved combined readiness/price/room-protection policy and deployment."
+      }
+    },
     {
       "date": "2026-12-08",
       "rule_id": "DHW-OWNER-001",

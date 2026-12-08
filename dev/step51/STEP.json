@@ -1,0 +1,35 @@
+{
+  "step": 51,
+  "classification": "LARGE",
+  "status": "IN_PROGRESS",
+  "gate_a": {
+    "status": "APPROVED",
+    "approved_by": "Owner explicit deployment request and standing AGENTS authorization",
+    "approved_at": "2026-12-08T09:00:00+01:00"
+  },
+  "gate_b": {
+    "status": "NOT_REQUESTED",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "gate_c": {
+    "status": "NOT_REQUESTED",
+    "approved_by": null,
+    "approved_at": null
+  },
+  "readiness": "YES",
+  "requested_by": "repository owner / maintainer",
+  "source": "Owner approved combined DHW rules: Ok, nasad to, 2026-12-08",
+  "branch": "codex/dhw-readiness-45",
+  "pr": null,
+  "notes": "",
+  "requirements": [
+    "REQ-051-001"
+  ],
+  "acceptance": [
+    "AC-051-001"
+  ],
+  "evidence": [
+    "E-051-001"
+  ]
+}

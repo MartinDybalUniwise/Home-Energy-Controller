@@ -1043,7 +1043,8 @@
     "aku_display_range": "AKU se zobrazuje i mimo původní ověřený rozsah; přesnější popisek chybějícího údaje.",
     "comfort_recovery": "Ochrana trvalého komfortu, ověřený předehřev a omezený náhradní dohřev vody.",
     "battery_clock": "Kontrola hodin baterie odděluje odchylku měniče od stáří měření; ochranné limity zůstávají zachované.",
-    "comfort_target": "Společný nastavitelný pokojový cíl pro běžné topení a zotavení komfortu."
+    "comfort_target": "Společný nastavitelný pokojový cíl pro běžné topení a zotavení komfortu.",
+    "dhw_readiness": "Teplá voda45 °C pro ráno a večer: cenové plánování a omezená priorita při chladném pokoji."
   },
   "meter": {
     "valid": "Měřený příkon",
