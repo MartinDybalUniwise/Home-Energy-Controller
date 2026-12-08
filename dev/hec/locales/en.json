@@ -1045,7 +1045,7 @@
     "battery_clock": "Battery clock validation separates inverter clock skew from sample age while retaining safety limits.",
     "comfort_target": "Shared configurable room target for ordinary heating and comfort recovery.",
     "dhw_readiness": "45C hot water for morning/evening: price-aware timing and bounded cold-room priority.",
-    "dhw_ready_alert": "Suppress late-readiness warnings after the water target has already been reached."
+    "dhw_ready_alert": "Correct readiness bookkeeping for each water-use deadline and suppress obsolete warnings."
   },
   "meter": {
     "valid": "Measured electrical input",

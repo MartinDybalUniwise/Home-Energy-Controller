@@ -1045,7 +1045,7 @@
     "battery_clock": "Kontrola hodin baterie odděluje odchylku měniče od stáří měření; ochranné limity zůstávají zachované.",
     "comfort_target": "Společný nastavitelný pokojový cíl pro běžné topení a zotavení komfortu.",
     "dhw_readiness": "Teplá voda45 °C pro ráno a večer: cenové plánování a omezená priorita při chladném pokoji.",
-    "dhw_ready_alert": "Po dosažení cíle vody nehlásit zbytečné varování o zmeškaném termínu."
+    "dhw_ready_alert": "Přesnější vyhodnocení připravenosti vody pro jednotlivé termíny a odstranění nadbytečných varování."
   },
   "meter": {
     "valid": "Měřený příkon",

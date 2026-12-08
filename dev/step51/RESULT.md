@@ -9,3 +9,5 @@ Limitations: Future06:00/18:00 physical readiness and usable volume cannot be gu
 Rollback: disable tng.dhw_service.enabled and restore prechange ordinary operation/boiler configuration from monitoring evidence, or return to0.1.23 through the incremental release procedure. Preserve runtime and confirmation states. Owner authorization covers implementation/deployment gates; diff review and automated CI are documented, with no external human review claimed.
 
 Post-validation refinement: completed readiness events suppress a now-irrelevant late-capacity warning; a focused regression covers this non-actuating alert condition. Initial0.1.24 deployment evidence above remains historical evidence, not a claim about a later release. Latest deployment details remain in monitoring evidence.
+
+Readiness-session regression: warm leftovers before a future preparation window do not mark that future window complete. An unexpected large draw can reopen an early preparation before its final deadline check, while a session already delivered at the requested time still has no continuous maintenance.
