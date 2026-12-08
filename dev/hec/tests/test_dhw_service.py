@@ -215,3 +215,16 @@ def test_wrong_day_price_cannot_claim_economic_window(tmp_path, tng_connect, mon
     result = plan_event(config, BASE.replace(hour=0), 30, 20.8, response_model({}, BASE))
     assert not result['prices_valid']
     assert result['reason'] == 'just_in_time_unknown_prices'
+
+
+def test_first_late_evaluation_does_not_invent_executed_cheap_night(tmp_path, tng_connect, monkeypatch):
+    _, config = configured(tmp_path, tng_connect)
+    payload = curve()
+    for i, p in enumerate(payload['periods']):
+        p['price_total_czk_kwh'] = 1 if i < 8 else 10
+    monkeypatch.setattr('hec.controller.dhw_service.load_priced_day', lambda *args: payload)
+    now = BASE.replace(hour=4, minute=30)
+    result = plan_event(config, now, 26, 20.8, response_model({}, now))
+    assert datetime.fromisoformat(result['start']) >= now
+    assert result['reason'] == 'late_readiness_recovery'
+    assert result['capacity_warning']

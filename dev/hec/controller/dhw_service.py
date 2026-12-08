@@ -90,7 +90,7 @@ def plan_event(config, moment, temperature, room, model):
     blocks = ceil(heat_minutes/30) if room < 21 else ceil(heat_minutes/45)
     duration = min(240, heat_minutes+max(0, blocks-1)*30+20)
     latest = max(earliest, deadline-timedelta(minutes=duration))
-    selected, reason = latest, 'just_in_time_unknown_prices'
+    selected, reason = max(latest, moment), 'just_in_time_unknown_prices'
     payload = load_priced_day(config, deadline.date().isoformat())
     periods = payload.get('periods') or []
     prices = [p.get('price_total_czk_kwh') for p in periods]
@@ -108,21 +108,23 @@ def plan_event(config, moment, temperature, room, model):
         hold_hours = max(0, (deadline-start-timedelta(minutes=duration)).total_seconds()/3600)
         return sum(values)/len(values)*(1+model['cool_rates']*hold_hours/max(5, rise))
     if valid:
-        baseline = cost(latest)
+        baseline = cost(selected)
         candidates = [earliest+timedelta(minutes=15*i) for i in range(25)]
-        candidates = [t for t in candidates if t <= latest]
-        candidate = min(candidates, key=cost) if candidates else latest
+        candidates = [t for t in candidates if moment <= t <= latest]
+        candidate = min(candidates, key=cost) if candidates else selected
         if baseline-cost(candidate) >= max(.6, abs(baseline)*.08):
             selected, reason = candidate, 'cheaper_earlier_loss_adjusted_estimate'
         else:
             reason = 'just_in_time_no_material_early_advantage'
-    finish = min(deadline, selected+timedelta(minutes=duration))
+    if moment > latest:
+        reason = 'late_readiness_recovery'
+    finish = max(selected, min(deadline, selected+timedelta(minutes=duration)))
     topup = max(earliest, deadline-timedelta(minutes=30))
     return dict(key=deadline.isoformat(), deadline=deadline.isoformat(), earliest=earliest.isoformat(),
                 cutoff=cutoff.isoformat(), start=selected.isoformat(), primary_end=finish.isoformat(),
                 final_check=topup.isoformat(), target_c=45, reason=reason, prices_valid=valid,
                 estimated_heat_minutes=heat_minutes, estimated_total_minutes=duration,
-                capacity_warning=latest == earliest and duration > (deadline-earliest).total_seconds()/60,
+                capacity_warning=duration > max(0, (deadline-max(earliest, moment)).total_seconds()/60),
                 model=model, usable_hot_water_volume_known=False)
 
 
