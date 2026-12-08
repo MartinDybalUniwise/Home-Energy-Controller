@@ -10,7 +10,7 @@ from .floor import floor_plan
 from .price import evaluate_shift, refresh_plans
 from .recovery import observe_recovery
 from .response import observe_response, planning_preheat_quarters, preheat_quarters
-from .schedules import scheduled_operation, scheduled_value
+from .schedules import owner_boiler_window, scheduled_operation, scheduled_value
 
 
 class ThermalPlanner:
@@ -63,6 +63,16 @@ class ThermalPlanner:
         except Exception as exc:
             reader.log.error('thermal_recovery_failed | error=%s', type(exc).__name__)
             safety = dict(coast_ready=False, stable_recovery=False, reason='evidence_unavailable')
+        owner_dhw = owner_boiler_window(config.get("tng.operation", {}), moment)
+        if (owner_dhw and scheduled != "off" and boiler.get("enabled")
+                and config.get("tng.write_enabled", False)):
+            # Deliberate owner request takes priority only for its bounded interval.
+            # Keep persisted comfort/recovery observations and original device gates.
+            mode = scheduled = "boiler"
+            boiler_target = owner_dhw["temperature"]
+            comfort = False
+        else:
+            owner_dhw = None
         if comfort and mode == "boiler":
             mode = "heating"
         try:
@@ -123,6 +133,9 @@ class ThermalPlanner:
                                action='catchup_after_stable_recovery')]
                          if catchup.get('debt') and not catchup.get('active') else []),
         }
+        if owner_dhw:
+            plan["phase"] = "owner_boiler_priority"
+            plan["owner_boiler_priority"] = owner_dhw
         diagnostic = (bool(safety.get('response_fault')), bool(catchup.get('debt')),
                       catchup.get('active'), catchup.get('reason'))
         if diagnostic != getattr(reader, '_recovery_diagnostic', None):

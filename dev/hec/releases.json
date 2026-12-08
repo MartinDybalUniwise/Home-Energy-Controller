@@ -1,6 +1,13 @@
 {
-  "current": "0.1.22",
+  "current": "0.1.23",
   "releases": [
+    {
+      "version": "0.1.23",
+      "released_at": "2026-12-08T08:18:00+01:00",
+      "changes": [
+        "Bounded owner-requested exclusive DHW priority with automatic expiry"
+      ]
+    },
     {
       "version": "0.1.22",
       "released_at": "2026-12-02T07:30:37.189441+01:00",

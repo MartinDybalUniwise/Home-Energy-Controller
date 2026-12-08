@@ -1,7 +1,21 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-08",
   "rules": [
+    {
+      "id": "DHW-OWNER-001",
+      "status": "active",
+      "recorded_on": "2026-12-08",
+      "source": "owner",
+      "title": {
+        "cs": "Časově omezená ruční priorita bojleru",
+        "en": "Bounded owner DHW priority"
+      },
+      "text": {
+        "cs": "Výslovný příkaz vlastníka k okamžitému ohřevu bojleru má v uloženém datovaném intervalu nejvýše 60 minut přednost před komfortním vetem. Cíl nejvýše 55 °C, režim výhradně bojler. Po vypršení se obnoví aktuální společný plán a komfortní pojistka. Zachovat povolení zařízení, explicitní vypnutí, původní 900s/potvrzení a jediný controller; softwarový konec vyžaduje funkční službu a cloud.",
+        "en": "An explicit owner request may prioritise exclusive DHW over comfort veto in a dated interval up to60min, target<=55C. At expiry restore the current unified plan/comfort guard. Preserve device enables, explicit off,900s/ack gates and the sole controller. Software restoration requires available service/cloud."
+      }
+    },
     {
       "id": "COMFORT-002",
       "status": "active",
@@ -298,6 +312,14 @@
     }
   ],
   "history": [
+    {
+      "date": "2026-12-08",
+      "rule_id": "DHW-OWNER-001",
+      "change": {
+        "cs": "Vlastník výslovně požádal o okamžitý hodinový ohřev bojleru navzdory trvajícímu komfortnímu vetu.",
+        "en": "Owner explicitly requested immediate one-hour DHW while comfort veto persists."
+      }
+    },
     {
       "date": "2026-11-16",
       "rule_id": "COMFORT-002",
