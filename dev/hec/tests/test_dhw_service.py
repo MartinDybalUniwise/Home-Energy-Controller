@@ -228,3 +228,30 @@ def test_first_late_evaluation_does_not_invent_executed_cheap_night(tmp_path, tn
     assert datetime.fromisoformat(result['start']) >= now
     assert result['reason'] == 'late_readiness_recovery'
     assert result['capacity_warning']
+
+
+def test_completed_readiness_does_not_raise_late_capacity_alarm(tmp_path, tng_connect):
+    reader, config = configured(tmp_path, tng_connect)
+    reader.comfort_state = dict(active=True)
+    now = T.replace(hour=18, minute=5)
+    state, _, _ = inputs(now, room=20.8)
+    state['heatpump']['boiler_temperature'] = 45
+    plan = ThermalPlanner().prepare_tng(reader, state, now)
+    assert plan['dhw_service']['complete']
+    assert not any(a['code'] == 'dhw_readiness_at_risk' for a in plan['alerts'])
+
+
+def test_warm_morning_leftovers_do_not_skip_evening_preparation(tmp_path, tng_connect):
+    _, config = configured(tmp_path, tng_connect)
+    assert call(config, T.replace(hour=9, minute=30), water=46)['mode'] == 'heating'
+    result = call(config, T, water=30)
+    assert result['mode'] == 'boiler'
+    assert not result['info']['complete']
+
+
+def test_large_draw_after_early_ready_reopens_before_final_check(tmp_path, tng_connect):
+    _, config = configured(tmp_path, tng_connect)
+    call(config, T.replace(hour=16, minute=15), water=45)
+    result = call(config, T.replace(hour=17, minute=0), water=26)
+    assert result['mode'] == 'boiler'
+    assert not result['info']['complete']

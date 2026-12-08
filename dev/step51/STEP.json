@@ -1,28 +1,28 @@
 {
   "step": 51,
   "classification": "LARGE",
-  "status": "IN_PROGRESS",
+  "status": "DONE",
   "gate_a": {
     "status": "APPROVED",
     "approved_by": "Owner explicit deployment request and standing AGENTS authorization",
     "approved_at": "2026-12-08T09:00:00+01:00"
   },
   "gate_b": {
-    "status": "NOT_REQUESTED",
-    "approved_by": null,
-    "approved_at": null
+    "status": "APPROVED",
+    "approved_by": "Implementation diff review and independent GitHub CI299 execution, exact head70eb2a7; no external human review claimed",
+    "approved_at": "2026-12-08T09:33:06.381577+01:00"
   },
   "gate_c": {
-    "status": "NOT_REQUESTED",
-    "approved_by": null,
-    "approved_at": null
+    "status": "APPROVED",
+    "approved_by": "Owner explicit Ok nasad to and standing AGENTS authorization; production config/effective plan and native heating return verified",
+    "approved_at": "2026-12-08T09:33:06.381577+01:00"
   },
   "readiness": "YES",
   "requested_by": "repository owner / maintainer",
   "source": "Owner approved combined DHW rules: Ok, nasad to, 2026-12-08",
   "branch": "codex/dhw-readiness-45",
-  "pr": null,
-  "notes": "",
+  "pr": "https://github.com/MartinDybalUniwise/Home-Energy-Controller/pull/57",
+  "notes": "HEC0.1.24 code e65edac deployed after supported incremental backup; existing service/root and seven fresh readers verified. Stored/effective45C policy and native heating-only return confirmed. Future06/18 physical readiness awaits operation; inactive native DHW setpoint applies on next enable. Telemetry and detailed evidence remain outside Git. Existing08/14/20 monitor updated without frequency changes.",
   "requirements": [
     "REQ-051-001"
   ],

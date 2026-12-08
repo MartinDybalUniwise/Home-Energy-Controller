@@ -168,6 +168,15 @@ def service_plan(config, state, gates, moment, scheduled, scheduled_target):
     target = min(45, event['target_c'])
     earliest, start, end, final, cutoff = [parse_iso(event[k]) for k in
                                           ('earliest', 'start', 'primary_end', 'final_check', 'cutoff')]
+    if not manual and moment < start:
+        # Warm water left over from the previous session does not complete a
+        # future evening/morning preparation window before it has even started.
+        saved.pop('primary_done', None)
+        saved.pop('complete', None)
+    if (not manual and valid and saved.get('primary_done') and not saved.get('complete')
+            and water < target and moment >= parse_iso(event['deadline'])
+            - timedelta(minutes=event['estimated_total_minutes'])):
+        saved.pop('primary_done', None)
     available = (earliest <= moment < cutoff and (manual or not 9 <= moment.hour < 16)
                  and ((start <= moment < end and not saved.get('primary_done')) or moment >= final))
     samples = saved.get('samples', [])
@@ -203,7 +212,7 @@ def service_plan(config, state, gates, moment, scheduled, scheduled_target):
         if saved.get('heating_minutes', 0) >= 30 and stable and room > 20.6 and not falling:
             saved.pop('recovering', None)
     if not saved.get('active_at') and not saved.get('recovering'):
-        if valid and water >= target:
+        if valid and water >= target and moment >= start:
             saved['primary_done'] = True
             if manual or moment >= final:
                 saved['complete'] = True
