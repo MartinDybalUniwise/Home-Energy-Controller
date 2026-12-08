@@ -146,7 +146,9 @@ class ThermalPlanner:
         }
         if service is not None:
             plan['dhw_service'] = service['info']
-            if service['info']['event'].get('capacity_warning') or service['info']['reason'] in ('room_limit', 'stale_inputs'):
+            if (not service['info']['complete']
+                    and (service['info']['event'].get('capacity_warning')
+                         or service['info']['reason'] in ('room_limit', 'stale_inputs'))):
                 plan['alerts'].append(dict(code='dhw_readiness_at_risk', severity='warning',
                                            action='check_comfort_and_available_heating_time'))
             if service['priority']:
