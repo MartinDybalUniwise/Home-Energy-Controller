@@ -6,6 +6,7 @@ The TNG adapter owns device acknowledgement/state persistence, never policy.
 from ..core.timeutil import to_iso
 from .comfort import comfort_target, evaluate_comfort
 from .dhw import catchup_plan, dhw_mode
+from .dhw_service import service_plan
 from .floor import floor_plan
 from .price import evaluate_shift, refresh_plans
 from .recovery import observe_recovery
@@ -64,6 +65,12 @@ class ThermalPlanner:
             reader.log.error('thermal_recovery_failed | error=%s', type(exc).__name__)
             safety = dict(coast_ready=False, stable_recovery=False, reason='evidence_unavailable')
         owner_dhw = owner_boiler_window(config.get("tng.operation", {}), moment)
+        service = service_plan(config, state, reader.change_gate, moment, scheduled, boiler_target)
+        if service is not None:
+            mode, boiler_target = service['mode'], service['target_c']
+            if service['priority']:
+                comfort = False
+            owner_dhw = None
         if (owner_dhw and scheduled != "off" and boiler.get("enabled")
                 and config.get("tng.write_enabled", False)):
             # Deliberate owner request takes priority only for its bounded interval.
@@ -76,8 +83,12 @@ class ThermalPlanner:
         if comfort and mode == "boiler":
             mode = "heating"
         try:
-            mode, boiler_target, catchup = catchup_plan(
-                config, state, reader.change_gate, moment, scheduled, mode, boiler_target, comfort, safety)
+            if service is None:
+                mode, boiler_target, catchup = catchup_plan(
+                    config, state, reader.change_gate, moment, scheduled, mode, boiler_target, comfort, safety)
+            else:
+                catchup = dict(active=service['priority'], debt=False, reason='deadline_service_replaces_legacy_catchup',
+                               target_c=service['target_c'], measured_c=service['info']['measured_c'])
         except Exception as exc:
             reader.log.error('dhw_catchup_failed | error=%s', type(exc).__name__)
             catchup = dict(active=False, reason='evidence_unavailable')
@@ -133,6 +144,14 @@ class ThermalPlanner:
                                action='catchup_after_stable_recovery')]
                          if catchup.get('debt') and not catchup.get('active') else []),
         }
+        if service is not None:
+            plan['dhw_service'] = service['info']
+            if service['info']['event'].get('capacity_warning') or service['info']['reason'] in ('room_limit', 'stale_inputs'):
+                plan['alerts'].append(dict(code='dhw_readiness_at_risk', severity='warning',
+                                           action='check_comfort_and_available_heating_time'))
+            if service['priority']:
+                plan['phase'] = 'dhw_service'
+        reader.dhw_service_status = plan.get('dhw_service', {})
         if owner_dhw:
             plan["phase"] = "owner_boiler_priority"
             plan["owner_boiler_priority"] = owner_dhw

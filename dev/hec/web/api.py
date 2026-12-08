@@ -402,6 +402,12 @@ def config_put(app, body: dict) -> tuple[int, dict]:
         errors = config_mod.save(app.config, merged)
         if errors:
             return 400, {"errors": errors}
+        # Wake the same reader thread for explicit thermal config changes. Original
+        # confirmation/minimum-interval gates remain inside that reader.
+        scheduler = getattr(app, 'scheduler', None)
+        if (scheduler is not None and hasattr(scheduler, 'wake')
+                and ('tng' in incoming or (isinstance(incoming.get('polling'), dict) and 'tng_seconds' in incoming['polling']))):
+            scheduler.wake('tng')
         # Porovnává se stav před uložením – save() konfiguraci v paměti už přepsal.
         return 200, {"saved": True, "restart_required": _restart_required(before, app.config.data)}
 

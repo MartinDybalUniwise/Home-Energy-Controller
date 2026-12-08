@@ -1,6 +1,13 @@
 {
-  "current": "0.1.23",
+  "current": "0.1.24",
   "releases": [
+    {
+      "version": "0.1.24",
+      "released_at": "2026-12-08T09:12:40.977457+01:00",
+      "changes": [
+        "release.dhw_readiness"
+      ]
+    },
     {
       "version": "0.1.23",
       "released_at": "2026-12-08T08:18:00+01:00",

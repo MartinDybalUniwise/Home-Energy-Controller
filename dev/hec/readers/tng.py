@@ -26,7 +26,12 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
-from ..controller.schedules import effective_schedule, scheduled_operation, scheduled_value
+from ..controller.schedules import (
+    effective_schedule,
+    owner_boiler_window,
+    scheduled_operation,
+    scheduled_value,
+)
 from ..controller.thermal import ThermalPlanner
 from ..core.logging_setup import register_secrets
 from ..core.model import Sample
@@ -107,6 +112,10 @@ class TngReader(BaseReader):
         return expand_tree(data)
 
     def interval_seconds(self) -> int:
+        if any(g.get('awaiting_confirmation') for g in getattr(self, 'change_gate', {}).values()):
+            return min(60, int(self.config.get('polling.tng_seconds', 300)))
+        if getattr(self, 'dhw_service_status', {}).get('phase') in ('heating_water', 'recovering'):
+            return min(60, int(self.config.get('polling.tng_seconds', 300)))
         status = getattr(self, 'floor_check_status', {})
         if self.config.get('tng.floor_check.enabled', False) and status.get('phase') in (
                 'preparing','requesting','testing','reheating','restoring'):
@@ -129,8 +138,17 @@ class TngReader(BaseReader):
         boundaries.discard(None)
         floor_at = parse_iso(getattr(self, 'floor_check_status', {}).get('next_check_at'))
         nearest = None
+        extra = [parse_iso(getattr(self, 'dhw_service_status', {}).get('next_action_at'))]
+        owner = owner_boiler_window(self.config.get('tng.operation', {}), moment)
+        if owner:
+            extra.append(parse_iso(owner['end']))
+        for boundary in extra:
+            if boundary is not None and boundary > moment:
+                seconds = (boundary-moment).total_seconds()
+                nearest = seconds if nearest is None else min(nearest, seconds)
         if floor_at is not None and moment.tzinfo is not None and floor_at > moment:
-            nearest = (floor_at-moment).total_seconds()
+            seconds = (floor_at-moment).total_seconds()
+            nearest = seconds if nearest is None else min(nearest, seconds)
         if not boundaries:
             return nearest
 

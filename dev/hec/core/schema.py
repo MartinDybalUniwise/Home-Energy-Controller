@@ -140,6 +140,9 @@ SCHEMA: dict[str, Any] = {
         "telemetry_bootstrap_seconds": F("int", 3600, minimum=300, maximum=86400),
         "telemetry_overlap_seconds": F("int", 120, minimum=0, maximum=3600),
         "write_enabled": F("bool", False),
+        "dhw_service": {
+            "enabled": F("bool", False),
+        },
         "floor_check": {
             "enabled": F("bool", False),
             "adaptive_enabled": F("bool", True),
