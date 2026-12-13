@@ -304,3 +304,43 @@ a vodorovný posun.
 * `aria-live` pro hodnoty, které se samy mění (aktuální výkon), ale s rozumnou
   frekvencí – ne každých 10 s;
 * stavy (varování, safe mode) mají ikonu + text, ne jen barvu.
+
+---
+
+## 10. Inspirace: komerční dashboard FVE/baterie na wall displeji
+
+![Ukázka cizího dashboardu FVE/baterie na dotykovém displeji](inspiration/elektrosky-energy-control-dashboard.jpg)
+
+Podklad: fotografie konkurenčního/partnerského produktu (Victron-based instalace,
+jiný dodavatel – „ELEKTRO SKY – ENERGY CONTROL“) na 11" dotykovém panelu, uložená
+jako `dev/step01/inspiration/elektrosky-energy-control-dashboard.jpg`.
+
+> **Právní hranice** (stejně jako v kap. 1): jde o cizí komerční produkt s vlastní
+> značkou, logem (Victron Energy) a konkrétní grafikou. Přebíráme jen **obecný
+> princip rozvržení a kategorizace informací**, ne barvy, logo, fonty ani
+> konkrétní ikonografii.
+
+### 10.1 Co si z předlohy bereme
+
+| Princip z předlohy | Jak jej použijeme v HEC |
+|---|---|
+| Dlaždice po entitách s ikonou + jednou hlavní hodnotou (FVE, Dům, Síť) | rozšířit stripe/Overview o dlaždice FVE/Dům/Síť jako samostatné bloky nad schématem toku (kap. 4.3), ne jen uzly v SVG |
+| Spotřebiče jako vlastní karty se stavem zap/vyp a výkonem (Bojler/TUV, Bazén – topení/čerpadlo) | vzor pro kartu TNG a budoucí Shelly spotřebiče: ikona, aktuální hodnota (teplota/výkon), stav relé jako text vedle ikony, ne jen barva (dle kap. 9 přístupnosti) |
+| Kombinovaná cena „Teď / Nákup / Prodej“ ve dvou sloupcích vedle sebe | inspirace pro kartu ceny na Přehledu: aktuální cena + nákup/prodej v jednom kompaktním widgetu místo dvou odděleně |
+| Odpočet do změny tarifu v hlavičce („NT za 38 min“) | doplnit do hlavičky stripe odpočet do příští tarifní změny OTE/distribuce, pokud je relevantní |
+| Baterie: SOC % + napětí + kWh + aktuální tok ve wattech pohromadě | vzor hustoty informace pro kartu baterie na Přehledu (dnes jen SOC + aktuální výkon) |
+| Stavový řádek pro externí/relé zařízení („Relé sítě měničů – Zapnuto“, „Wallbox – Auto odpojeno“) | vzor pro zobrazení diagnostických/řídicích stavů, které HEC zatím nemá (relé, wallbox) – zvážit jako budoucí readery/karty |
+
+### 10.2 Co nepřebíráme
+
+* barevné schéma (tmavě modrá/azurová bez ověřené palety z kap. 2 a 6),
+* fotorealistické/3D ikony spotřebičů (viz kap. 4.4 – vlastní jednobarevná sada),
+* logo a branding třetí strany (Victron, ELEKTRO SKY),
+* hustotu textu bez překladových klíčů – každý popisek v HEC jde přes i18n (kap. 6 CLAUDE.md),
+* pevný rozměr 11" landscape jako jediný cílový displej (HEC musí zůstat responzivní, kap. 8).
+
+### 10.3 Otevřené pro budoucí krok
+
+Konkrétní rozpracování (dlaždice spotřebičů s relé stavem, kombinovaný cenový
+widget, odpočet tarifu v hlavičce) je **inspirace k posouzení**, ne zadaný úkol –
+čeká na rozhodnutí zadavatele, do kterého `stepNN/` se zařadí a v jakém rozsahu.
