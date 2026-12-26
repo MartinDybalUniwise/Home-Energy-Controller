@@ -19,6 +19,7 @@ class Field:
     default: Any = None
     minimum: float | None = None
     maximum: float | None = None
+    step: float | None = None
     choices: tuple = ()
     item: Any = None                # schéma položky pro kind="list"
     restart: bool = False           # změna se projeví až po restartu
@@ -168,7 +169,7 @@ SCHEMA: dict[str, Any] = {
         },
         "thermostat": {
             "enabled": F("bool", False),
-            "default_temperature": F("float", 23.0, minimum=10, maximum=30),
+            "default_temperature": F("float", 23.0, minimum=10, maximum=30, step=.5),
             "schedule": F("list", [], item=SCHEDULE_ITEM),
         },
         # Šablony payloadů převzaté z ověřené provozní konfigurace. Reader do nich
@@ -216,7 +217,7 @@ SCHEMA: dict[str, Any] = {
         },
         "decision_interval_seconds": F("int", 300, minimum=60, maximum=3600),
         "comfort": {
-            "room_target_c": F("float", 21.5, minimum=21, maximum=21.7),
+            "room_target_c": F("float", 21.5, minimum=21, maximum=21.7, step=.5),
             "room_min_c": F("float", 20.0, minimum=10, maximum=30),
             "room_max_c": F("float", 24.0, minimum=10, maximum=32),
             "dhw_min_c": F("float", 45.0, minimum=35, maximum=60),
@@ -413,7 +414,7 @@ def describe(schema: dict | None = None, prefix: str = "") -> list[dict]:
         if isinstance(node, Field):
             out.append({
                 "path": path, "kind": node.kind, "default": node.default,
-                "min": node.minimum, "max": node.maximum,
+                "min": node.minimum, "max": node.maximum, "step": node.step,
                 "choices": list(node.choices), "restart": node.restart,
                 "secret": node.secret, "help_key": node.help_key or f"help.{path}",
             })

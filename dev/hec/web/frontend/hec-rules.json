@@ -3,6 +3,20 @@
   "updated_at": "2026-12-26",
   "rules": [
     {
+      "id": "TNG-ROOM-STEP-001",
+      "status": "active",
+      "recorded_on": "2026-12-26",
+      "source": "owner",
+      "title": {
+        "cs": "Pokojové cíle v krocích 0,5 °C",
+        "en": "Half-degree native room targets"
+      },
+      "text": {
+        "cs": "Cíle termostatu posílat pouze po 0,5 °C; běžný cíl 21,5 °C, minimum pokoje 21 °C. Limit předehřevu 21,7 °C znamená nejvýše přípustných 21,5 °C, nikdy zaokrouhlení na 22 °C. Útlumový požadavek 21 °C zachovává komfortní veto a ověření zotavení. Nové nepodporované pokojové cíle odmítnout; staré uložené rozvrhy a jejich autorství zachovat, při provedení odvodit podporovaný cíl v mezích. Kontrola podlahy žádá podporovaný cíl nad měřeným pokojem, nejvýše +0,5 °C a 24 °C; zachovat původní časové/AKU meze, exkluzivitu a 900s/potvrzení. Starý aktivní mezikrok ukončit návratem ke společnému plánu. Měřené teploty nezaokrouhlovat. Přijetí HTTP ani prázdná potvrzovací brána samy nedokládají shodu cíle či chod.",
+        "en": "Room setpoints use0.5 C increments, ordinary21.5 C and minimum room21 C. A21.7 C preheat cap permits21.5 C, never22 C. Coast request21 C retains comfort/recovery vetoes. Reject new unsupported room targets; preserve unchanged legacy schedules/ownership and normalize only on execution. Floor service requests a supported target above measured room, at most+0.5 C/max24 C with existing duration/AKU/exclusivity/900s/ack guards; restore legacy fractional active requests through the common plan. Preserve measurement precision. HTTP acceptance or cleared flags do not prove matching native target or physical operation."
+      }
+    },
+    {
       "id": "DHW-READY-001",
       "status": "active",
       "recorded_on": "2026-12-08",
@@ -492,6 +506,14 @@
       "change": {
         "cs": "Po ručním nastavení 21,5 °C na panelu vlastník potvrdil spuštění oběhu i topení; HEC sladěn na přijatých 21,5 °C. Minimum a ostatní ochrany zachovány.",
         "en": "Owner applied advised21.5 C manual panel fallback and reported circulation/heating start. Align HEC ordinary target to accepted21.5 C; retain minimum and other guards."
+      }
+    },
+    {
+      "date": "2026-12-26",
+      "rule_id": "TNG-ROOM-STEP-001",
+      "change": {
+        "cs": "Výslovně schváleno vlastníkem po neshodě 21,4 °C a potvrzeném nastavení 21,5 °C na panelu i v cloudu; webové ovládání používá krok 0,5 °C.",
+        "en": "Owner approved after21.4 C mismatch and independent panel/cloud21.5 C acceptance; native web controls use0.5 C steps."
       }
     }
   ]

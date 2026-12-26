@@ -6,6 +6,7 @@ to a device or uses passive AKU as an unrestricted control input.
 from copy import deepcopy
 from zoneinfo import ZoneInfo
 
+from ..core.thermostat import PREHEAT_TARGET_C
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
 from .comfort import comfort_target
@@ -80,7 +81,7 @@ def observe_recovery(config, state, gates, comfort, moment):
         phase = next((p for p in meta.get('phases', [])
                       if p['kind'] == 'preheat' and p['start'] <= index < p['end']), None)
         pre = saved.get('preheat') or {}
-        if confirmed and phase and 21.65 <= state['DayTemperature'] <= 21.75:
+        if confirmed and phase and abs(state['DayTemperature'] - PREHEAT_TARGET_C) < .05:
             key = f"{day}:{phase['start']}"
             if pre.get('key') != key:
                 pre = dict(key=key, first_at=stamp.isoformat(), first_room=room, minutes=0)

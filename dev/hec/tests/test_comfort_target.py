@@ -17,7 +17,7 @@ def test_schema_default_and_limits():
         assert errors
     normalized, errors = validate({'controller': {'comfort': {'room_target_c': 21.2}}})
     assert not errors
-    assert comfort_target(Config(normalized)) == 21.2
+    assert comfort_target(Config(normalized)) == 21.0  # legacy value, supported at execution
 
 
 def test_lower_target_requires_fresh_continuous_recovery():
@@ -50,14 +50,14 @@ def test_minimum_and_stale_sample_protection_unchanged():
 
 def test_recovery_and_dated_plan_use_shared_target(tmp_path, tng_connect):
     _, config = setup(tmp_path, tng_connect)
-    config.data.setdefault('controller', {}).setdefault('comfort', {})['room_target_c'] = 21.2
+    config.data.setdefault('controller', {}).setdefault('comfort', {})['room_target_c'] = 21.0
     changes = refresh_plans(config, BASE)
-    assert changes and config.get('tng.thermostat.date_overrides')[BASE.date().isoformat()]['default_temperature'] == 21.2
+    assert changes and config.get('tng.thermostat.date_overrides')[BASE.date().isoformat()]['default_temperature'] == 21.0
     # Preheat ceiling and conservative coast veto are separate owner policies.
-    assert max(w['temperature'] for w in changes[0]['thermostat']['schedule']) == 21.7
+    assert max(w['temperature'] for w in changes[0]['thermostat']['schedule']) == 21.5
     for minute in range(0, 31, 5):
         moment = START + timedelta(minutes=minute)
-        state, _, gates = inputs(moment, room=21.2, target=21.2)
+        state, _, gates = inputs(moment, room=21.2, target=21.0)
         result = observe_recovery(config, state, gates, {}, moment)
         assert result['stable_recovery'] is (minute == 30)
         assert not result['response_fault']

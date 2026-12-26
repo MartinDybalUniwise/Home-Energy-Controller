@@ -8,6 +8,7 @@ from copy import deepcopy
 from datetime import timedelta
 from math import isfinite
 
+from ..core.thermostat import half_step, room_setpoint
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
 from .comfort import comfort_target
@@ -140,6 +141,8 @@ def floor_plan(config, base, state, wire, gates, moment):
             or not safe_mode
             or not fresh
             or room >= ceiling
+            or not half_step(active.get("room_request_c"))
+            or active.get("room_request_c", 0) > min(24, ceiling)
             or settings.get("external_circulation_pump") is not True
         ):
             if phase != "restoring":
@@ -293,12 +296,13 @@ def floor_plan(config, base, state, wire, gates, moment):
             last = parse_iso(saved["last_assumed_activity_at"]) or moment
             due = moment >= last + timedelta(minutes=idle)
             if due and not assumed_heating:
-                target = round(min(ceiling, room + float(cfg.get("room_request_offset_c", 0.5))), 1)
+                request_cap = min(24, ceiling, room + min(.5, float(cfg.get("room_request_offset_c", .5))))
+                target = room_setpoint(request_cap, maximum=request_cap)
                 if settings.get("external_circulation_pump") is not True:
                     phase, reason = "blocked", "external_pump_not_enabled"
                 elif not confirmed:
                     phase, reason = "deferred", "pending_tng_confirmation"
-                elif room >= ceiling or target - room < 0.3 - 1e-9:
+                elif room >= ceiling or target - room < 0.05:
                     phase, reason = "blocked", "room_request_ceiling"
                 elif aku is None:
                     phase, reason = "blocked", "aku_" + aku_quality

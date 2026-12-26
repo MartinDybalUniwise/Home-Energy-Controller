@@ -3,6 +3,7 @@
 The TNG adapter owns device acknowledgement/state persistence, never policy.
 """
 
+from ..core.thermostat import room_setpoint
 from ..core.timeutil import to_iso
 from .comfort import comfort_target, evaluate_comfort
 from .dhw import catchup_plan, dhw_mode
@@ -123,7 +124,12 @@ class ThermalPlanner:
             water = 42
             if room is not None:
                 room = max(comfort_target(config), room)
+        requested_room = room
+        if room is not None:
+            room = room_setpoint(room, minimum=10, maximum=21.7)
         plan = {
+            "room_target_requested_c": requested_room,
+            "thermostat_step_c": .5,
             "mode": mode,
             "heating_temperature": water,
             "boiler_temperature": boiler_target,
