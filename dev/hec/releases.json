@@ -1,6 +1,13 @@
 {
-  "current": "0.1.25",
+  "current": "0.1.26",
   "releases": [
+    {
+      "version": "0.1.26",
+      "released_at": "2026-12-26T22:35:00+01:00",
+      "changes": [
+        "Safely retire superseded floor-check cycles and expose thermostat readback mismatch"
+      ]
+    },
     {
       "version": "0.1.25",
       "released_at": "2026-12-08T09:34:34.177865+01:00",
