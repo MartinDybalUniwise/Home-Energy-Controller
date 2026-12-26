@@ -114,3 +114,11 @@ def test_adapter_normalizes_legacy_target_and_confirms_actual_payload(tmp_path, 
         reader.apply(state, moment=START + timedelta(seconds=903))
         assert len(posts) == 1
         assert reader.change_gate['thermostat']['awaiting_confirmation'] is False
+
+
+def test_malformed_schedule_is_rejected_without_internal_error(tmp_path):
+    c = Config({}, root=tmp_path, path=tmp_path / 'config.json')
+    status, result = config_put(SimpleNamespace(config=c), {
+        'tng': {'thermostat': {'schedule': 123}}})
+    assert status == 400 and result['errors']
+    assert c.data == {} and not c.path.exists()

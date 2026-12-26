@@ -48,7 +48,8 @@ def room_setting_errors(candidate, previous):
                 return
             if 'default_temperature' in section:
                 out[prefix + '.default_temperature'] = section['default_temperature']
-            for index, item in enumerate(section.get('schedule', []) or []):
+            rows = section.get('schedule', [])
+            for index, item in enumerate(rows if isinstance(rows, list) else []):
                 if isinstance(item, dict) and 'temperature' in item:
                     out[f'{prefix}.schedule[{index}].temperature'] = item['temperature']
 
