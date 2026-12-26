@@ -46,6 +46,39 @@ def qualified_aku(wire, heatpump, moment):
     return value, ("owner_extended_range_cloud_crosschecked" if value < 34.2 else "photo_range_cloud_crosschecked")
 
 
+def restoration_evidence(base, state, gates, active, moment):
+    """Retire only an observed restore or a proven newer ordinary request.
+
+    A completed command gate does not prove that the reported target matches the
+    requested target. A lower readback can nevertheless prove that the old higher
+    service request is no longer active, after a newer common-plan command. Keep
+    that mismatch explicit; never clear a device gate or expire it by elapsed time.
+    """
+    actual, target = state.get("DayTemperature"), base.get("room_target")
+    gate = gates.get("thermostat", {})
+    if (state.get("LastSettingsNotConfirmed") is not False
+            or gate.get("awaiting_confirmation") is not False
+            or not number(actual) or not number(target)):
+        return None
+    if abs(actual - target) < 0.05:
+        return "matched_common_readback"
+    posted = parse_iso(gate.get("last_post_at"))
+    restoring = parse_iso(active.get("restore_requested_at"))
+    observed = parse_iso(state.get("timestamp"))
+    requested = (gate.get("last_requested") or {}).get("day_temperature")
+    settings = state.get("settings") or {}
+    if (posted is not None and restoring is not None and observed is not None
+            and restoring <= posted <= observed <= moment
+            and (moment - observed).total_seconds() <= 180
+            and number(requested) and abs(requested - target) < 0.05
+            and actual < target and number(active.get("room_request_c"))
+            and target < active["room_request_c"] - 0.05
+            and settings.get("last_settings_not_confirmed") is False
+            and gates.get("basic", {}).get("awaiting_confirmation") is False):
+        return "superseded_by_confirmed_common_request"
+    return None
+
+
 def floor_plan(config, base, state, wire, gates, moment):
     cfg = config.get("tng.floor_check", {})
     path = config.data_dir / "floor-circulation-state.json"
@@ -191,16 +224,18 @@ def floor_plan(config, base, state, wire, gates, moment):
             read_at = parse_iso(state.get("timestamp"))
             readback_fresh = read_at is not None and 0 <= (moment - read_at).total_seconds() <= 180
             # Restore the CURRENT common plan, never a stale saved room schedule.
-            if (
-                (fresh or readback_fresh)
-                and state.get("LastSettingsNotConfirmed") is False
-                and gates.get("thermostat", {}).get("awaiting_confirmation") is False
-                and number(state.get("DayTemperature"))
-                and number(base.get("room_target"))
-                and abs(state["DayTemperature"] - base["room_target"]) < 0.05
-            ):
+            resolution = restoration_evidence(base, state, gates, active, moment)
+            if (fresh or readback_fresh) and resolution:
                 saved["last_cycle"] = {k: v for k, v in active.items() if k != "recent_aku"}
-                saved["last_cycle"]["restored_at"] = moment.isoformat()
+                saved["last_cycle"].update(
+                    completed_at=moment.isoformat(), restoration_resolution=resolution,
+                    restoration_readback_c=state["DayTemperature"],
+                    restoration_requested_c=base["room_target"],
+                )
+                if resolution == "matched_common_readback":
+                    saved["last_cycle"]["restored_at"] = moment.isoformat()
+                else:
+                    saved["last_cycle"]["superseded_at"] = moment.isoformat()
                 saved["last_assumed_activity_at"] = moment.isoformat()
                 saved.pop("active", None)
                 active = None
@@ -295,6 +330,12 @@ def floor_plan(config, base, state, wire, gates, moment):
         reason=reason,
         activity_basis="owner_assumption_from_confirmed_thermostat_demand",
         pump_run_measured=False,
+        thermostat_readback_c=state.get("DayTemperature"),
+        thermostat_requested_c=plan.get("room_target"),
+        thermostat_readback_mismatch=(
+            number(state.get("DayTemperature")) and number(plan.get("room_target"))
+            and abs(state["DayTemperature"] - plan["room_target"]) >= 0.05
+        ),
         aku_c=aku,
         aku_quality=aku_quality,
         next_check_at=(next_due or max(last + timedelta(minutes=idle), moment + timedelta(seconds=60))).isoformat()

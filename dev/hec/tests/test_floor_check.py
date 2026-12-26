@@ -351,3 +351,97 @@ def test_owner_extended_aku_range_still_rejects_outside(tmp_path, aku):
     state, wire, _ = inputs(START, aku=aku)
     wire["field_quality"]["buffer_temperature"] = "owner_extended_provisional"
     assert qualified_aku(wire, state["heatpump"], START)[0] is None
+
+
+def saved_restoring_cycle(c, moment):
+    from hec.storage.base import atomic_write_json
+
+    atomic_write_json(c.data_dir / "floor-circulation-state.json", {
+        "last_assumed_activity_at": (moment - timedelta(days=2)).isoformat(),
+        "active": {
+            "stage": "restoring", "room_request_c": 21.6,
+            "created_at": (moment - timedelta(days=2)).isoformat(),
+            "restore_requested_at": (moment - timedelta(days=1)).isoformat(),
+            "outcome": "interrupted_or_invalid_inputs",
+        },
+    })
+
+
+def test_superseded_floor_cycle_retires_without_claiming_matching_readback(tmp_path):
+    c = configured(tmp_path)
+    t = START + timedelta(days=3)
+    saved_restoring_cycle(c, t)
+    state, wire, gates = inputs(t, room=21.5, target=21.0)
+    state["timestamp"] = t.isoformat()
+    gates["thermostat"].update(last_post_at=(t - timedelta(minutes=5)).isoformat(),
+                               last_requested={"day_temperature": 21.4})
+    base = {**BASE, "room_target": 21.4}
+    plan = floor_plan(c, base, state, wire, gates, t)
+    info = plan["floor_check"]
+    assert info["phase"] == "idle"
+    assert info["thermostat_readback_mismatch"] is True
+    assert info["thermostat_readback_c"] == 21.0
+    assert info["last_cycle"]["restoration_resolution"] == "superseded_by_confirmed_common_request"
+    assert "restored_at" not in info["last_cycle"]
+    assert info["last_cycle"]["superseded_at"] == t.isoformat()
+    assert not read_json(c.data_dir / "floor-circulation-state.json").get("active")
+    # The same ordinary idle logic can arm a later check, including after restart.
+    clone = Config(deepcopy(c.data), root=c.root)
+    later = t + timedelta(hours=1)
+    state, wire, _ = inputs(later, room=21.5, target=21.0)
+    state["timestamp"] = later.isoformat()
+    plan = floor_plan(clone, base, state, wire, gates, later)
+    assert plan["floor_check"]["phase"] == "preparing"
+    assert plan["mode"] == "heating" and plan["heating_temperature"] <= 42
+
+
+@pytest.mark.parametrize("fault", [
+    "thermostat_gate", "basic_gate", "thermostat_pending", "basic_pending",
+    "missing_actual", "still_high", "stale_readback", "missing_readback_time",
+    "older_post", "different_request", "future_readback", "missing_post",
+])
+def test_superseded_restore_requires_all_independent_evidence(tmp_path, fault):
+    c = configured(tmp_path)
+    t = START + timedelta(days=3)
+    saved_restoring_cycle(c, t)
+    state, wire, gates = inputs(t, target=21.0)
+    state["timestamp"] = t.isoformat()
+    gates["thermostat"].update(last_post_at=(t - timedelta(minutes=5)).isoformat(),
+                               last_requested={"day_temperature": 21.4})
+    if fault == "thermostat_gate":
+        gates["thermostat"]["awaiting_confirmation"] = True
+    elif fault == "basic_gate":
+        gates["basic"]["awaiting_confirmation"] = True
+    elif fault == "thermostat_pending":
+        state["LastSettingsNotConfirmed"] = True
+    elif fault == "basic_pending":
+        state["settings"]["last_settings_not_confirmed"] = True
+    elif fault == "missing_actual":
+        state.pop("DayTemperature")
+    elif fault == "still_high":
+        state["DayTemperature"] = 21.6
+    elif fault == "stale_readback":
+        state["timestamp"] = (t - timedelta(minutes=10)).isoformat()
+    elif fault == "missing_readback_time":
+        state.pop("timestamp")
+    elif fault == "older_post":
+        gates["thermostat"]["last_post_at"] = (t - timedelta(days=2)).isoformat()
+    elif fault == "different_request":
+        gates["thermostat"]["last_requested"]["day_temperature"] = 21.6
+    elif fault == "future_readback":
+        state["timestamp"] = (t + timedelta(minutes=1)).isoformat()
+    elif fault == "missing_post":
+        gates["thermostat"]["last_post_at"] = None
+    plan = floor_plan(c, {**BASE, "room_target": 21.4}, state, wire, gates, t)
+    assert plan["floor_check"]["phase"] == "restoring"
+    assert read_json(c.data_dir / "floor-circulation-state.json").get("active")
+    assert plan["room_target"] == 21.4
+
+
+def test_floor_readback_diagnostic_uses_effective_service_target(tmp_path):
+    c = configured(tmp_path)
+    t, gates = requesting(c)
+    state, wire, _ = inputs(t + timedelta(minutes=5), aku=36, target=22.1)
+    plan = floor_plan(c, BASE, state, wire, gates, t + timedelta(minutes=5))
+    assert plan["floor_check"]["thermostat_requested_c"] == 22.1
+    assert plan["floor_check"]["thermostat_readback_mismatch"] is False
