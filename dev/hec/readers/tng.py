@@ -911,7 +911,10 @@ class TngReader(BaseReader):
             floor_active = (plan.get('floor_check') or {}).get('phase') in ('requesting', 'testing', 'reheating')
             payload['DayTemperature'] = room_setpoint(plan['room_target'], maximum=24 if floor_active else 21.7)
             if 'NightTemperature' in payload:
-                payload['NightTemperature'] = room_setpoint(payload['NightTemperature'])
+                night = room_setpoint(payload['NightTemperature'])
+                # Preserve an already-supported JSON representation/signature.
+                if night != payload['NightTemperature']:
+                    payload['NightTemperature'] = night
             signature = json.dumps(payload, sort_keys=True)
             signature_hash = sha256(signature.encode()).hexdigest()
             pending = state.get("LastSettingsNotConfirmed")
