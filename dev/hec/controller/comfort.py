@@ -1,6 +1,7 @@
 """Cloud-only comfort guard; no passive/candidate sensors are control inputs."""
 from math import isfinite
 
+from ..core.thermostat import room_setpoint
 from ..core.timeutil import parse_iso, to_iso
 
 
@@ -10,7 +11,7 @@ def comfort_target(config):
     if (isinstance(value, bool) or not isinstance(value, (int, float))
             or not isfinite(value) or not 21 <= value <= 21.7):
         return 21.5
-    return float(value)
+    return room_setpoint(value, minimum=21, maximum=21.7)
 
 
 def evaluate_comfort(saved, heatpump, moment, heating_on, target=21.5):

@@ -83,9 +83,9 @@ def requesting(c):
     assert plan["floor_check"]["phase"] == "preparing"
     t += timedelta(minutes=1)
     plan = resolve(c, t)
-    assert plan["room_target"] == 22.1
+    assert plan["room_target"] == 22.0
     state, wire, gate = inputs(t)
-    gate["thermostat"].update(last_post_at=t.isoformat(), last_requested={"day_temperature": 22.1})
+    gate["thermostat"].update(last_post_at=t.isoformat(), last_requested={"day_temperature": 22.0})
     return t, gate
 
 
@@ -95,11 +95,11 @@ def test_hourly_idle_check_and_bounded_temporary_request(tmp_path):
     assert first["floor_check"]["next_check_at"] == (START + timedelta(hours=1)).isoformat()
     assert resolve(c, START + timedelta(minutes=59))["room_target"] == 21.5
     t, gate = requesting(c)
-    plan = resolve(c, t + timedelta(minutes=2), aku=36.5, target=22.1, gate=gate)
+    plan = resolve(c, t + timedelta(minutes=2), aku=36.5, target=22.0, gate=gate)
     assert plan["floor_check"]["observations"]["2"]["aku_c"] == 36.5
     assert plan["floor_check"]["pump_run_measured"] is False
-    assert plan["room_target"] == 22.1 and plan["heating_temperature"] == 42
-    plan = resolve(c, t + timedelta(minutes=5), aku=34.5, target=22.1, gate=gate)
+    assert plan["room_target"] == 22.0 and plan["heating_temperature"] == 42
+    plan = resolve(c, t + timedelta(minutes=5), aku=34.5, target=22.0, gate=gate)
     assert plan["phase"] == "floor_reheat" and plan["heating_temperature"] == 42
     assert read_json(c.data_dir / "floor-circulation-state.json")["active"]["below_minimum_seen"]
 
@@ -108,10 +108,10 @@ def test_recovery_needs_minimum_duration_stability_then_restores_current_plan(tm
     c = configured(tmp_path)
     t, gate = requesting(c)
     for minute in (2, 5, 10, 13, 14):
-        plan = resolve(c, t + timedelta(minutes=minute), aku=38.2, target=22.1, gate=gate)
-        assert plan["room_target"] == 22.1
+        plan = resolve(c, t + timedelta(minutes=minute), aku=38.2, target=22.0, gate=gate)
+        assert plan["room_target"] == 22.0
     changed = {**BASE, "room_target": 21.2, "heating_temperature": 35, "phase": "coast"}
-    plan = resolve(c, t + timedelta(minutes=15), aku=38.2, target=22.1, gate=gate, base=changed)
+    plan = resolve(c, t + timedelta(minutes=15), aku=38.2, target=22.0, gate=gate, base=changed)
     assert plan["floor_check"]["phase"] == "restoring"
     assert plan["room_target"] == 21.2 and plan["heating_temperature"] == 35
     # A persisted cycle survives restart; it must await actual restore acknowledgement.
@@ -124,11 +124,11 @@ def test_recovery_needs_minimum_duration_stability_then_restores_current_plan(tm
 def test_unknown_low_aku_is_not_zero_and_maximum_duration_still_restores(tmp_path):
     c = configured(tmp_path)
     t, gate = requesting(c)
-    plan = resolve(c, t + timedelta(minutes=10), aku=33.2, target=22.1, gate=gate)
+    plan = resolve(c, t + timedelta(minutes=10), aku=33.2, target=22.0, gate=gate)
     assert plan["floor_check"]["aku_c"] is None
     assert plan["floor_check"]["observations"]["10"]["aku_c"] is None
     assert plan["heating_temperature"] == 42
-    plan = resolve(c, t + timedelta(minutes=45), aku=33.2, target=22.1, gate=gate)
+    plan = resolve(c, t + timedelta(minutes=45), aku=33.2, target=22.0, gate=gate)
     assert plan["floor_check"]["phase"] == "restoring" and plan["room_target"] == 21.5
 
 
@@ -191,7 +191,7 @@ def test_mode_change_during_test_keeps_dhw_exclusive(tmp_path):
     c = configured(tmp_path)
     t, gate = requesting(c)
     base = {**BASE, "mode": "boiler"}
-    plan = resolve(c, t + timedelta(minutes=5), target=22.1, gate=gate, base=base)
+    plan = resolve(c, t + timedelta(minutes=5), target=22.0, gate=gate, base=base)
     assert plan["mode"] == "boiler" and plan["room_target"] == 21.5
     assert plan["floor_check"]["phase"] == "restoring"
 
@@ -282,18 +282,18 @@ def test_live_adapter_keeps_confirmation_and_900s_guard_for_floor_cycle(tmp_path
             now = START + timedelta(minutes=minute)
             current[0] = now
             pulse_sent = any(
-                endpoint == "thermostat_settings" and p["DayTemperature"] == 22.1 for _, endpoint, p in posts
+                endpoint == "thermostat_settings" and p["DayTemperature"] == 22.0 for _, endpoint, p in posts
             )
             state, wire, _ = inputs(
                 now,
                 aku=38.2 if minute >= 75 else 34.5 if minute >= 65 else 40.5,
-                target=22.1 if pulse_sent else 21.5,
+                target=22.0 if pulse_sent else 21.5,
             )
             state["LastSettingsNotConfirmed"] = bool(pulse_sent and minute < 77)
             reader.storage.write_current("tng_wire", wire)
             reader.apply(state, moment=now)
     service = [
-        p for _, endpoint, p in posts if endpoint == "thermostat_settings" and p["DayTemperature"] == 22.1
+        p for _, endpoint, p in posts if endpoint == "thermostat_settings" and p["DayTemperature"] == 22.0
     ]
     assert service, posts
     thermostat_posts = [(t, p) for t, endpoint, p in posts if endpoint == "thermostat_settings"]
@@ -336,7 +336,7 @@ def test_owner_extended_aku_range_latches_reheat(tmp_path, aku):
     c = configured(tmp_path)
     t, gate = requesting(c)
     moment = t + timedelta(minutes=5)
-    state, wire, _ = inputs(moment, aku=aku, target=22.1)
+    state, wire, _ = inputs(moment, aku=aku, target=22.0)
     wire["field_quality"]["buffer_temperature"] = "owner_extended_provisional"
     plan = floor_plan(c, BASE, state, wire, gate, moment)
     assert plan["floor_check"]["phase"] == "reheating"
@@ -441,7 +441,7 @@ def test_superseded_restore_requires_all_independent_evidence(tmp_path, fault):
 def test_floor_readback_diagnostic_uses_effective_service_target(tmp_path):
     c = configured(tmp_path)
     t, gates = requesting(c)
-    state, wire, _ = inputs(t + timedelta(minutes=5), aku=36, target=22.1)
+    state, wire, _ = inputs(t + timedelta(minutes=5), aku=36, target=22.0)
     plan = floor_plan(c, BASE, state, wire, gates, t + timedelta(minutes=5))
-    assert plan["floor_check"]["thermostat_requested_c"] == 22.1
+    assert plan["floor_check"]["thermostat_requested_c"] == 22.0
     assert plan["floor_check"]["thermostat_readback_mismatch"] is False

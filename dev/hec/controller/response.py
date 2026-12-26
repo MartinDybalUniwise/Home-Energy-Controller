@@ -3,6 +3,7 @@
 from copy import deepcopy
 from math import ceil, isfinite
 
+from ..core.thermostat import PREHEAT_TARGET_C
 from ..core.timeutil import parse_iso
 from ..storage.base import atomic_write_json, read_json
 from .comfort import comfort_target
@@ -133,7 +134,7 @@ def observe_response(config, state, moment):
         and number(settings.get('heating_set_temperature'))
         and 41.9 <= settings['heating_set_temperature'] <= 42
         and number(state.get("DayTemperature"))
-        and abs(state["DayTemperature"] - 21.7) < .05
+        and abs(state["DayTemperature"] - PREHEAT_TARGET_C) < .05
         and settings.get("heating_on") is True
         and settings.get("boiler_on") is False
     )

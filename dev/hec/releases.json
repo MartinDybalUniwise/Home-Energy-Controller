@@ -1,6 +1,13 @@
 {
-  "current": "0.1.26",
+  "current": "0.1.27",
   "releases": [
+    {
+      "version": "0.1.27",
+      "released_at": "2026-12-26T23:07:37.066669+01:00",
+      "changes": [
+        "Use supported half-degree thermostat targets throughout planning, floor checks and native acknowledgement; preserve safety caps and legacy schedules"
+      ]
+    },
     {
       "version": "0.1.26",
       "released_at": "2026-12-26T22:35:00+01:00",

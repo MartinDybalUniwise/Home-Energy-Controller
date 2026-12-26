@@ -1041,7 +1041,7 @@ function fieldRow(field, value) {
     input = `<select id="${id}" data-path="${fieldPath}">${field.choices.map((choice) =>
       `<option value="${escapeHtml(choice)}"${String(choice) === String(value) ? ' selected' : ''}>${escapeHtml(choice)}</option>`).join('')}</select>`;
   } else if (field.kind === 'int' || field.kind === 'float') {
-    const step = field.kind === 'int' ? '1' : 'any';
+    const step = field.step ?? (field.kind === 'int' ? '1' : 'any');
     input = `<input id="${id}" data-path="${fieldPath}" type="number" step="${step}"`
       + `${field.min !== null ? ` min="${field.min}"` : ''}${field.max !== null ? ` max="${field.max}"` : ''} value="${escapeHtml(value ?? '')}">`;
   } else {

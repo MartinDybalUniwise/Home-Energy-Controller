@@ -118,7 +118,10 @@ def _save_locked(config: Config, new_data: dict, *, keep_backups: int = MAX_BACK
 
     Při chybě se nezapisuje nic – konfigurace nesmí skončit v polovičním stavu.
     """
+    from .thermostat import room_setting_errors
+
     validated, errors = schema_mod.validate(new_data)
+    errors.extend(room_setting_errors(new_data, config.data))
     if errors:
         return errors
 

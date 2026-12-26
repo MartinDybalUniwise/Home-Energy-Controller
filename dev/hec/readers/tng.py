@@ -36,6 +36,7 @@ from ..controller.thermal import ThermalPlanner
 from ..core.logging_setup import register_secrets
 from ..core.model import Sample
 from ..core.secrets import collect_secret_values, expand_tree
+from ..core.thermostat import room_setpoint
 from ..core.timeutil import now_local, parse_iso, to_iso
 from ..storage.base import atomic_write_json, read_json
 from ..storage.history import merge_history
@@ -906,7 +907,14 @@ class TngReader(BaseReader):
 
         if thermostat.get("enabled"):
             payload = copy.deepcopy(self.config.get("tng.thermostat_settings_template", {}))
-            payload['DayTemperature'] = plan['room_target']
+            # Defense at the sole writer boundary, also for legacy schedules.
+            floor_active = (plan.get('floor_check') or {}).get('phase') in ('requesting', 'testing', 'reheating')
+            payload['DayTemperature'] = room_setpoint(plan['room_target'], maximum=24 if floor_active else 21.7)
+            if 'NightTemperature' in payload:
+                night = room_setpoint(payload['NightTemperature'])
+                # Preserve an already-supported JSON representation/signature.
+                if night != payload['NightTemperature']:
+                    payload['NightTemperature'] = night
             signature = json.dumps(payload, sort_keys=True)
             signature_hash = sha256(signature.encode()).hexdigest()
             pending = state.get("LastSettingsNotConfirmed")
@@ -916,7 +924,7 @@ class TngReader(BaseReader):
                     and (self.change_gate["thermostat"].get("last_requested") or {}).get("payload_signature") == signature_hash
                     and isinstance(actual_target, (int, float)) and not isinstance(actual_target, bool)
                     and isinstance(plan["room_target"], (int, float))
-                    and abs(actual_target - plan["room_target"]) < 0.05):
+                    and abs(actual_target - payload["DayTemperature"]) < 0.05):
                 # A confirmed matching readback survives restart without a
                 # redundant POST that would reopen the 900s confirmation gate.
                 self.pending_sent["thermostat"] = signature

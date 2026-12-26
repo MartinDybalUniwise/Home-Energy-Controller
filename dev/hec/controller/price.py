@@ -10,13 +10,14 @@ from zoneinfo import ZoneInfo
 
 from ..core import config as config_mod
 from ..core.electricity_price import load_priced_day
+from ..core.thermostat import COAST_TARGET_C, PREHEAT_TARGET_C, room_setpoint
 from ..core.timeutil import in_window, parse_iso
 from ..storage.base import read_json
 from .comfort import comfort_target
 from .response import planning_preheat_quarters
 
 VERSION = "price-shift-v1"
-POLICY = "coordinated-peaks-v4"
+POLICY = "coordinated-peaks-v5-half-steps"
 ZONE = ZoneInfo("Europe/Prague")
 
 
@@ -162,7 +163,7 @@ def build_plan(payload, day, operation, earliest=0, preheat_width=8, room_target
         "phases": phases,
         "required_preheat_minutes": max(8, min(16, preheat_width)) * 15,
     }
-    for name, normal in (("heating", 42), ("thermostat", room_target)):
+    for name, normal in (("heating", 42), ("thermostat", room_setpoint(room_target, minimum=21, maximum=21.7))):
         result[name] = {
             "default_temperature": normal,
             "schedule": [
@@ -171,7 +172,7 @@ def build_plan(payload, day, operation, earliest=0, preheat_width=8, room_target
                     "to": clock(p["end"]),
                     "temperature": (42 if p["kind"] == "preheat" else 35)
                     if name == "heating"
-                    else (21.7 if p["kind"] == "preheat" else 21.2),
+                    else (PREHEAT_TARGET_C if p["kind"] == "preheat" else COAST_TARGET_C),
                 }
                 for p in phases
             ],
@@ -368,7 +369,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
         status["phase"] = "invalid_prices"
         return status, state
     if solar:
-        status.update(phase="solar_preheat", room_target=21.7)
+        status.update(phase="solar_preheat", room_target=PREHEAT_TARGET_C)
         return status, state
     local = moment.astimezone(ZONE)
     index = local.hour * 4 + local.minute // 15
@@ -386,7 +387,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
             if room >= 21.7:
                 state["blocked"] = True
             if not state["blocked"]:
-                status.update(phase="preheat", room_target=21.7)
+                status.update(phase="preheat", room_target=PREHEAT_TARGET_C)
         else:
             # Do not stack an economic coast with the next DHW interruption.
             # No heat-inventory model can prove that the combined break is safe.
@@ -403,7 +404,7 @@ def evaluate_shift(config, heatpump, moment, saved, comfort_active, mode, energy
             if room <= 21.3:
                 state["blocked"] = True
             if not state["blocked"]:
-                status.update(phase="coast", heating_temperature=35, room_target=21.2)
+                status.update(phase="coast", heating_temperature=35, room_target=COAST_TARGET_C)
             else:
                 status["phase"] = "readiness_veto" if readiness_veto else "comfort_veto"
         break

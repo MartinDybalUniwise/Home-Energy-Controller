@@ -157,7 +157,7 @@ def test_coast_requires_comfort_and_stays_vetoed_after_cooling(tmp_path, tng_con
 def test_preheat_ceiling_stays_latched(tmp_path, tng_connect):
     _, config = setup(tmp_path, tng_connect)
     pre = BASE - timedelta(hours=1)
-    assert evaluate(config, pre)[0]['room_target'] == 21.7
+    assert evaluate(config, pre)[0]['room_target'] == 21.5
     status, state = evaluate(config, pre, 21.7)
     assert status['room_target'] == 21.5
     assert evaluate(config, pre + timedelta(minutes=5), 21.6, state)[0]['room_target'] == 21.5

@@ -54,3 +54,23 @@ def test_rejected_save_preserves_active_language(page):
     page.reload()
     expect(page.locator("#settings-form")).to_be_visible()
     expect(page.locator("html")).to_have_attribute("lang", language)
+
+
+def test_room_target_numeric_step_and_api_rejection(page):
+    open_settings(page)
+    target = page.locator('#f_controller_comfort_room_target_c')
+    if not target.is_visible():
+        page.locator('details.technical-settings').click()
+    expect(target).to_have_attribute('step', '0.5')
+    target.fill('21.4')
+    assert target.evaluate('(element) => element.validity.stepMismatch')
+    target.fill('21.5')
+    assert not target.evaluate('(element) => element.validity.stepMismatch')
+    response = page.request.put('/api/config', data={'config': {
+        'controller': {'comfort': {'room_target_c': 21.4}}}})
+    assert response.status == 400
+    assert '0,5' in response.json()['errors'][0]
+    # No settings are saved and physical writers stay disabled in the preview.
+    config = page.request.get('/api/config').json()['config']
+    assert config['controller']['enabled'] is False
+    assert config['tng']['write_enabled'] is False
