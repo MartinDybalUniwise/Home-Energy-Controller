@@ -331,10 +331,10 @@ def floor_plan(config, base, state, wire, gates, moment):
         activity_basis="owner_assumption_from_confirmed_thermostat_demand",
         pump_run_measured=False,
         thermostat_readback_c=state.get("DayTemperature"),
-        thermostat_requested_c=base.get("room_target"),
+        thermostat_requested_c=plan.get("room_target"),
         thermostat_readback_mismatch=(
-            number(state.get("DayTemperature")) and number(base.get("room_target"))
-            and abs(state["DayTemperature"] - base["room_target"]) >= 0.05
+            number(state.get("DayTemperature")) and number(plan.get("room_target"))
+            and abs(state["DayTemperature"] - plan["room_target"]) >= 0.05
         ),
         aku_c=aku,
         aku_quality=aku_quality,

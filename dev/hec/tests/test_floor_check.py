@@ -436,3 +436,12 @@ def test_superseded_restore_requires_all_independent_evidence(tmp_path, fault):
     assert plan["floor_check"]["phase"] == "restoring"
     assert read_json(c.data_dir / "floor-circulation-state.json").get("active")
     assert plan["room_target"] == 21.4
+
+
+def test_floor_readback_diagnostic_uses_effective_service_target(tmp_path):
+    c = configured(tmp_path)
+    t, gates = requesting(c)
+    state, wire, _ = inputs(t + timedelta(minutes=5), aku=36, target=22.1)
+    plan = floor_plan(c, BASE, state, wire, gates, t + timedelta(minutes=5))
+    assert plan["floor_check"]["thermostat_requested_c"] == 22.1
+    assert plan["floor_check"]["thermostat_readback_mismatch"] is False
